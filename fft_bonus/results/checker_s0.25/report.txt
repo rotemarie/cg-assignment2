@@ -1,0 +1,11 @@
+Scene ../fft_bonus/scenes/checker_facing.txt, checker size 0.25, screen 2 x 2 units
+Reference 2048x2048 (its own Nyquist limit: 1024 cycles per image)
+Threshold 1% of the strongest non-DC peak
+f_max: 428 cycles across the width, 428 cycles across the height
+       = 214 x 214 cycles per scene unit
+Nyquist rate: 856 x 856 rays (2 * f_max per axis)
+
+nyquist 856x856       rays 732736   RMSE zero-pad 0.0300   RMSE bilinear 0.0171
+below_half 428x428    rays 183184   RMSE zero-pad 0.0453   RMSE bilinear 0.0422
+below_quarter 214x214 rays 45796    RMSE zero-pad 0.0750   RMSE bilinear 0.0555
+above_double 1712x1712rays 2930944  RMSE zero-pad 0.0103   RMSE bilinear 0.0048

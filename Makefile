@@ -108,3 +108,14 @@ endif
 
 # Parallel build (add -jN option to run with N jobs)
 .PHONY: all build clean copy_lib_m copy_lib_w copy_lib_l copy_res_m copy_res_w copy_res_l
+
+# FFT bonus (fft_bonus/): a separate program, "bin/fft", that reuses the ray tracer without OpenGL.
+# Needs FFTW (see "Enabling FFTW" in the README). Run it from inside "bin": ./fft ../fft_bonus/scenes/checker_facing.txt
+FFT_SRC = $(wildcard ${workspaceFolder}/fft_bonus/*.cpp) \
+          ${workspaceFolder}/src/Scene.cpp ${workspaceFolder}/src/Objects.cpp ${workspaceFolder}/src/Lights.cpp \
+          ${workspaceFolder}/src/RayTracer.cpp ${workspaceFolder}/src/stb_image_write.cpp
+
+fft: $(FFT_SRC) $(wildcard ${workspaceFolder}/fft_bonus/*.h) | $(workspaceFolder)/bin
+	$(CPPFLAGS) -O2 $(FFT_SRC) -o ${workspaceFolder}/bin/fft $(FFTW_LDFLAGS)
+
+.PHONY: fft

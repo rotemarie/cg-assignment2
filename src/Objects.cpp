@@ -63,6 +63,8 @@ vec3 Sphere::normalAt(const vec3& point) const
 
 /* ---------------- Plane ---------------- */
 
+float Plane::checkerSize = 0.5f;
+
 Plane::Plane(const vec3& abc, float dValue)
 {
     // Normalize (a, b, c) and divide d by the same length, so the plane equation stays the same:
@@ -85,15 +87,17 @@ float Plane::intersect(const Ray& ray, float tMin) const
     return (t > tMin) ? t : -1.0f;  // t <= tMin: the plane is behind the ray
 }
 
-/* Checkerboard pattern (as given in the assignment) */
+/* Checkerboard pattern (as given in the assignment, with an adjustable square size).
+   The given code had the constant 0.5 in "(0.5 - x)"; it is replaced by scaleParameter so that the
+   squares next to x = 0 (and y = 0) keep the right width for any size. For 0.5 nothing changes. */
 vec3 Plane::colorAt(const vec3& hitPoint) const
 {
     const vec3& rgbColor = material.color;
-    float scaleParameter = 0.5f;
+    float scaleParameter = checkerSize;
     float checkerboard = 0;
     if (hitPoint.x < 0)
     {
-        checkerboard += std::floor((0.5f - hitPoint.x) / scaleParameter);
+        checkerboard += std::floor((scaleParameter - hitPoint.x) / scaleParameter);
     }
     else
     {
@@ -101,7 +105,7 @@ vec3 Plane::colorAt(const vec3& hitPoint) const
     }
     if (hitPoint.y < 0)
     {
-        checkerboard += std::floor((0.5f - hitPoint.y) / scaleParameter);
+        checkerboard += std::floor((scaleParameter - hitPoint.y) / scaleParameter);
     }
     else
     {

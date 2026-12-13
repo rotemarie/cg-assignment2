@@ -14,6 +14,9 @@ These notes go through the ray tracer step by step: the math behind each part, t
 | 8a | Hard shadows | ✅ |
 | 8b | Reflection (mirrors), plus a precision fix for spheres | ✅ |
 | 8c | Transparency (glass spheres) | ✅ |
+| Bonus | FFT sampling and reconstruction: see [fft_bonus/README.md](fft_bonus/README.md) | ✅ |
+
+> **Change made for the FFT bonus:** the checkerboard square size is now `Plane::checkerSize` (default 0.5), and the constant 0.5 in `(0.5 - x)` is replaced by the square size. With the default, every Part 1 render is pixel-identical to before (verified on scenes 1, 3 and 6).
 
 ---
 

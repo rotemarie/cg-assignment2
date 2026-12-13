@@ -56,6 +56,10 @@ public:
     vec3 normal;  // normalized (a, b, c)
     float d;      // d of the plane equation, scaled to match the normalized normal
 
+    /* Size of one checkerboard square ("scaleParameter" in the assignment's code). Shared by all planes.
+       0.5 for Part 1; the FFT bonus changes it. */
+    static float checkerSize;
+
     Plane(const vec3& abc, float dValue);
 
     float intersect(const Ray& ray, float tMin) const override;
