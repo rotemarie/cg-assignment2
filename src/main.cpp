@@ -1,7 +1,7 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
+#include <stb/stb_image_write.h>
 
 #include <Debugger.h>
 #include <VertexBuffer.h>
@@ -10,80 +10,68 @@
 #include <VertexArray.h>
 #include <Shader.h>
 #include <Texture.h>
-#include <Camera.h>
 
+#include <Scene.h>
+#include <RayTracer.h>
+
+#include <filesystem>
 #include <iostream>
+#include <string>
 
-/* Window size */
-const unsigned int width = 800;
-const unsigned int height = 800;
-// const float FOVdegree = 45.0f;  // Field Of View Angle
-// Named nearPlane/farPlane because <windows.h> defines "near" and "far" as macros
-const float nearPlane = 0.1f;
-const float farPlane = 100.0f;
+/* Rendered image size (same as the reference images) */
+const int imageWidth = 1000;
+const int imageHeight = 1000;
 
-/* Shape vertices coordinates with positions, colors, and corrected texCoords */
+/* Display window size */
+const unsigned int windowWidth = 800;
+const unsigned int windowHeight = 800;
+
+/* A quad covering the whole window: positions, colors (white = keep texture color), texCoords */
 float vertices[] = {
-    // positions            // colors            // texCoords
-    -0.5f, -0.5f,  0.5f,    1.0f, 0.0f, 0.0f,    0.0f, 0.0f,  // Bottom-left
-     0.5f, -0.5f,  0.5f,    0.0f, 1.0f, 0.0f,    1.0f, 0.0f,  // Bottom-right
-     0.5f,  0.5f,  0.5f,    0.0f, 0.0f, 1.0f,    1.0f, 1.0f,  // Top-right
-    -0.5f,  0.5f,  0.5f,    1.0f, 1.0f, 0.0f,    0.0f, 1.0f,  // Top-left
+    -1.0f, -1.0f, 0.0f,    1.0f, 1.0f, 1.0f,    0.0f, 0.0f,  // Bottom-left
+     1.0f, -1.0f, 0.0f,    1.0f, 1.0f, 1.0f,    1.0f, 0.0f,  // Bottom-right
+     1.0f,  1.0f, 0.0f,    1.0f, 1.0f, 1.0f,    1.0f, 1.0f,  // Top-right
+    -1.0f,  1.0f, 0.0f,    1.0f, 1.0f, 1.0f,    0.0f, 1.0f,  // Top-left
 };
 
-/* Indices for vertices order */
 unsigned int indices[] = {
-    0, 1, 2, 
+    0, 1, 2,
     2, 3, 0
 };
 
-int main(int argc, char* argv[])
+/* Opens a window and shows the image file until the window is closed */
+int showImage(const std::string& imagePath)
 {
-    GLFWwindow* window;
-
-    /* Initialize the library */
     if (!glfwInit())
     {
         return -1;
     }
-    
-    /* Set OpenGL to Version 3.3.0 */
+
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+#ifdef __APPLE__
+    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
+#endif
 
-    /* Create a windowed mode window and its OpenGL context */
-    window = glfwCreateWindow(width, height, "OpenGL", NULL, NULL);
+    GLFWwindow* window = glfwCreateWindow(windowWidth, windowHeight, "Ray Tracer", NULL, NULL);
     if (!window)
     {
         glfwTerminate();
         return -1;
     }
-
-    /* Make the window's context current */
     glfwMakeContextCurrent(window);
 
-    /* Load GLAD so it configures OpenGL */
     if (!gladLoadGL())
     {
         std::cout << "Error: failed to load OpenGL functions with GLAD" << std::endl;
         glfwTerminate();
         return -1;
     }
-
-    /* Control frame rate */
     glfwSwapInterval(1);
 
-    /* Print OpenGL version after completing initialization */
-    std::cout << "OpenGL Version: " << glGetString(GL_VERSION) << std::endl;
-
-    /* Set scope so that on widow close the destructors will be called automatically */
+    /* Scope so the destructors run before glfwTerminate() */
     {
-        /* Blend to fix images with transperancy */
-        GLCall(glEnable(GL_BLEND));
-        GLCall(glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA));
-
-        /* Generate VAO, VBO, EBO and bind them */
         VertexArray va;
         VertexBuffer vb(vertices, sizeof(vertices));
         IndexBuffer ib(indices, sizeof(indices));
@@ -94,68 +82,91 @@ int main(int argc, char* argv[])
         layout.Push<float>(2);  // texCoords
         va.AddBuffer(vb, layout);
 
-        /* Create texture */
-        Texture texture("res/textures/white.png");
+        /* The rendered image becomes the quad's texture (Texture flips it so it appears right side up) */
+        Texture texture(imagePath);
         texture.Bind();
-         
-        /* Create shaders */
+
         Shader shader("res/shaders/basic.shader");
         shader.Bind();
+        glm::vec4 white(1.0f);
+        glm::mat4 identity(1.0f);  // the quad is already in screen coordinates, so no transform
+        shader.SetUniform4f("u_Color", white);
+        shader.SetUniformMat4f("u_MVP", identity);
+        shader.SetUniform1i("u_Texture", 0);
 
-        /* Unbind all to prevent accidentally modifying them */
-        va.Unbind();
-        vb.Unbind();
-        ib.Unbind();
-        shader.Unbind();
-
-        /* Enables the Depth Buffer */
-    	GLCall(glEnable(GL_DEPTH_TEST));
-
-        /* Create camera */
-        Camera camera(width, height);
-        camera.SetOrthographic(nearPlane, farPlane);
-        camera.EnableInputs(window);
-
-        /* Loop until the user closes the window */
         while (!glfwWindowShouldClose(window))
         {
-            /* Set black background color */
             GLCall(glClearColor(0.0f, 0.0f, 0.0f, 1.0f));
+            GLCall(glClear(GL_COLOR_BUFFER_BIT));
 
-            /* Render here */
-            GLCall(glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT));
-
-            /* Initialize uniform color */
-            glm::vec4 color = glm::vec4(1.0, 1.0f, 1.0f, 1.0f);
-
-             /* Initialize the model Translate, Rotate and Scale matrices */
-            glm::mat4 trans = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -1.0f));
-            glm::mat4 rot = glm::rotate(glm::mat4(1.0f), 0.0f, glm::vec3(1.0f));
-            glm::mat4 scl = glm::scale(glm::mat4(1.0f), glm::vec3(1.0f));
-
-            /* Initialize the MVP matrices */ 
-            glm::mat4 model = trans * rot * scl;
-            glm::mat4 view = camera.GetViewMatrix();
-            glm::mat4 proj = camera.GetProjectionMatrix();
-            glm::mat4 mvp = proj * view * model;
-
-            /* Update shaders paramters and draw to the screen */
             shader.Bind();
-            shader.SetUniform4f("u_Color", color);
-            shader.SetUniformMat4f("u_MVP", mvp);
-            shader.SetUniform1i("u_Texture", 0);
+            texture.Bind();
             va.Bind();
             ib.Bind();
             GLCall(glDrawElements(GL_TRIANGLES, ib.GetCount(), GL_UNSIGNED_INT, nullptr));
 
-            /* Swap front and back buffers */
             glfwSwapBuffers(window);
-
-            /* Poll for and process events */
             glfwPollEvents();
         }
     }
 
     glfwTerminate();
+    return 0;
+}
+
+/* Usage: ./main [scene.txt] [output.png] [--no-window] [--phase1]   (run from inside the "bin" folder)
+   --phase1: fixed camera (2x2 screen at z = 0) instead of the free camera from the scene file
+   Default output: results/<scene name>.png */
+int main(int argc, char* argv[])
+{
+    std::string scenePath = "res/scenes/scene1.txt";
+    std::string outputPath;
+    bool showWindow = true;
+    bool phase1 = false;
+
+    int positional = 0;
+    for (int k = 1; k < argc; k++)
+    {
+        std::string arg = argv[k];
+        if (arg == "--no-window")   { showWindow = false; }
+        else if (arg == "--phase1") { phase1 = true; }
+        else if (positional == 0)   { scenePath = arg; positional++; }
+        else if (positional == 1)   { outputPath = arg; positional++; }
+    }
+
+    // Default: results/scene1.png for res/scenes/scene1.txt
+    if (outputPath.empty())
+    {
+        outputPath = "results/" + std::filesystem::path(scenePath).stem().string() + ".png";
+    }
+
+    // Create the output folder if needed (stb doesn't create folders)
+    std::filesystem::path outputFolder = std::filesystem::path(outputPath).parent_path();
+    if (!outputFolder.empty())
+    {
+        std::filesystem::create_directories(outputFolder);
+    }
+
+    Scene scene;
+    if (!loadScene(scenePath, scene))
+    {
+        return 1;
+    }
+
+    RayTracer rayTracer(scene, phase1);
+    std::vector<unsigned char> image = rayTracer.render(imageWidth, imageHeight);
+
+    // Last argument is the number of bytes per row (3 bytes per pixel)
+    if (!stbi_write_png(outputPath.c_str(), imageWidth, imageHeight, 3, image.data(), imageWidth * 3))
+    {
+        std::cerr << "Error: failed to write '" << outputPath << "'" << std::endl;
+        return 1;
+    }
+    std::cout << "Rendered " << scenePath << " -> " << outputPath << std::endl;
+
+    if (showWindow)
+    {
+        return showImage(outputPath);
+    }
     return 0;
 }
