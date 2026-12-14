@@ -45,6 +45,7 @@ Compared with the course template ([OfirGiladBGU/BasicOpenGL](https://github.com
 
 ### Part 2 (`part2_shader/`)
 Copied from [yachilT/WebGL-Raytracer](https://github.com/yachilT/WebGL-Raytracer). The JavaScript is unchanged; **only `shaders/raytracer.frag` was changed:**
+
 | Function | Status |
 |---|---|
 | `scaleUV` | Implemented (was a stub) |
