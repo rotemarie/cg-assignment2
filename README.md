@@ -1,30 +1,21 @@
-# Computer Graphics – Assignment 2: Ray Tracing
+# Computer Graphics Assignment 2: Ray Tracing
 
 This repository contains all parts of the assignment:
 
-| Part | What | Points | Where |
-|---|---|---|---|
-| **Part 1** | Ray tracer in C++, inside the course's BasicOpenGL engine | 70 | `src/` (+ results in [`part1_results/`](part1_results/)) |
-| **Bonus 1** | Checkerboard: sampling, FFT and reconstruction | 10 | [`fft_bonus/`](fft_bonus/) |
-| **Part 2** | Real-time ray tracer in a GLSL fragment shader (WebGL2) | 30 | [`part2_shader/`](part2_shader/) |
-| **Bonus 2** | Shader shadows, reflection and refraction | 10 | [`part2_shader/shaders/raytracer.frag`](part2_shader/shaders/raytracer.frag) |
+| Part | What | Where |
+|---|---|---|
+| **Part 1** | Ray tracer in C++, inside the course's BasicOpenGL engine | `src/` (+ results in [`part1_results/`](part1_results/)) |
+| **Bonus 1** | Checkerboard: sampling, FFT and reconstruction | [`fft_bonus/`](fft_bonus/) |
+| **Part 2** | Real-time ray tracer in a GLSL fragment shader (WebGL2) | [`part2_shader/`](part2_shader/) |
+| **Bonus 2** | Shader shadows, reflection and refraction  | [`part2_shader/shaders/raytracer.frag`](part2_shader/shaders/raytracer.frag) |
 
-The engine's original README (installing `make`, compilers and FFTW on each OS) is kept in [`ENGINE_README.md`](ENGINE_README.md).
+The engine's original README is in [`ENGINE_README.md`](ENGINE_README.md).
 
 ---
 
-## Part 1 – C++ ray tracer
+## Part 1: C++ ray tracer
 
-### What we were asked to do
-Read a scene file and render it to a PNG (with `stb_image_write`) by casting one ray per pixel. Required:
-- a camera: first fixed (Phase 1), then free (Phase 2)
-- spheres and planes, with a checkerboard pattern on planes
-- directional lights and spotlights
-- Phong lighting: ambient, diffuse and specular
-- hard shadows
-- mirror reflection and transparent spheres, each up to 5 recursive steps
-
-### Files we added or changed
+### Files I added or changed
 | File | Contents |
 |---|---|
 | [`src/Ray.h`](src/Ray.h) | `Ray`, `HitInfo`, constants (`EPSILON = 1e-4`, `MAX_DEPTH = 5`, `K_S = 0.7`, refractive indices 1 and 1.5) |
@@ -85,14 +76,9 @@ The remaining differences are **thin 1-pixel lines** along checker edges, object
 
 ---
 
-## Bonus 1 – Ray tracing, sampling and reconstruction (FFT)
+## Bonus 1: Ray tracing, sampling and reconstruction (FFT)
 
-**Asked:**
-1. Ray trace a checkerboard and find its highest frequency with an FFT (FFTW).
-2. Render it again at the Nyquist rate, below it and above it.
-3. Compare the spectra and the reconstructions.
-
-**What we did:** a checkerboard plane facing the camera (squares of size S = 0.5 and 0.25):
+**What I did:** a checkerboard plane facing the camera (squares of size S = 0.5 and 0.25):
 - Rendered at 2048² and transformed with `fftw_plan_dft_r2c_2d`.
 - `f_max` = the highest frequency whose magnitude is at least **1%** of the strongest non-DC frequency. The Nyquist rate is `2·f_max` rays per axis.
 - Rendered again at ¼, ½, 1 and 2 × Nyquist, then reconstructed back to 2048² with **zero-padding** (ideal sinc) and **bilinear** interpolation. Each reconstruction is compared to the 2048² render by RMSE.
@@ -116,9 +102,7 @@ Full tables, images and the run commands: **[`fft_bonus/README.md`](fft_bonus/RE
 
 ---
 
-## Part 2 – GLSL fragment-shader ray tracer (+ Bonus 2)
-
-**Asked:** complete `shaders/raytracer.frag` from the starter repo [yachilT/WebGL-Raytracer](https://github.com/yachilT/WebGL-Raytracer) so it ray traces the scene in real time, one fragment per pixel. The functions to write are `scaleUV`, `intersectScene` and `calcColor`. The bonus adds shadows, reflection and refraction. GLSL has no recursion, so these have to be written as loops.
+## Part 2: GLSL fragment-shader ray tracer (+ Bonus 2)
 
 **Run:** `cd part2_shader && python3 -m http.server 8080`, then open http://127.0.0.1:8080/. Only the shader was changed; the JavaScript and the demo scene are the starter's.
 
