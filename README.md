@@ -13,6 +13,51 @@ The engine's original README is in [`ENGINE_README.md`](ENGINE_README.md).
 
 ---
 
+## Changes to the engine (summary for the graders)
+
+Compared with the course template ([OfirGiladBGU/BasicOpenGL](https://github.com/OfirGiladBGU/BasicOpenGL)). The engine's own classes (`Shader`, `Texture`, `VertexArray`, `VertexBuffer`, `IndexBuffer`, `Camera`, `Debugger`) are **unchanged**; I only use them.
+
+### Modified files
+| File | Change |
+|---|---|
+| `src/main.cpp` | `main()` was rewritten:<ul><li>reads the command line (`[scene.txt] [output.png] [--no-window] [--phase1]`)</li><li>loads the scene (`loadScene`), renders it with `RayTracer::render` (1000 × 1000) and saves it with `stbi_write_png` (by default to `results/<scene>.png`)</li></ul>New function `showImage(path)`, which replaces the template's demo loop: it shows the PNG in an 800 × 800 window as the texture of a full-screen quad, using the engine's `Texture`, `Shader`, `VertexArray` and `IndexBuffer`. The changes inside it:<ul><li>the quad's vertices cover the whole screen (±1), with white vertex colors</li><li>the MVP is the identity</li><li>there is no depth test and no `Camera`</li></ul> |
+| `Makefile` | A new `fft` target that builds `bin/fft` (the FFT bonus) from `fft_bonus/*.cpp` plus the ray tracer's sources, without OpenGL, linked with FFTW. The existing targets are unchanged; the new `src/*.cpp` files are picked up by the template's wildcard |
+| `.gitignore` | Ignores `.DS_Store` and my local study notes |
+| `README.md` | This file. The template's README moved to `ENGINE_README.md` |
+
+### New files: Part 1 (`src/`)
+| File | Classes / functions |
+|---|---|
+| `Ray.h` | `struct Ray` (`origin`, normalized `direction`, `at(t)`), `struct HitInfo` (`hit`, `t`, `point`, `normal`, `object`), and the constants `EPSILON`, `MAX_DEPTH`, `SPECULAR_COEF`, `AIR_INDEX`, `GLASS_INDEX` |
+| `Objects.h/.cpp` | `enum class MaterialType {Normal, Reflective, Transparent}`, `struct Material` (color, shininess)<br>`class Object` (abstract): `intersect(ray, tMin)`, `normalAt(p)`, `colorAt(p)`<br>`class Sphere`: `intersect` (stable discriminant), `normalAt`, `intersectFar(ray)` (the exit point for glass)<br>`class Plane`: `intersect`, `normalAt`, `colorAt` (checkerboard), `static checkerSize` |
+| `Lights.h/.cpp` | `struct LightSample` (`lit`, `toLight`, `distance`)<br>`class Light` (abstract): `sample(point)`<br>`class DirectionalLight` and `class SpotLight` (`position`, `direction`, `cosCutoff`): each implements `sample` |
+| `Scene.h/.cpp` | `struct Scene` (camera, ambient, objects, lights)<br>`loadScene(path, scene)`: parses the file in two passes (first collect the lines by tag, then pair them by order: the i-th `c` with the i-th `o/r/t`, the i-th `i` with the i-th `d`, and the j-th `p` with the j-th spotlight; the counts are checked)<br>`printScene` (for debugging) |
+| `RayTracer.h/.cpp` | `class RayTracer`:<ul><li>the constructor builds the camera basis (Phase 1 or 2)</li><li>`primaryRay(i, j)`</li><li>`findClosestHit(ray)`</li><li>`isShadowed(shadowRay, maxDistance)`</li><li>`phong(ray, hit)`</li><li>`trace(ray, depth)` (the recursion for mirrors and glass)</li><li>`render(width, height)`</li></ul> |
+| `res/scenes/*.txt` | The assignment's 9 scene files |
+| `part1_results/*.png` | My renders of the 9 scenes |
+
+### New files: Bonus 1 (`fft_bonus/`)
+| File | Functions |
+|---|---|
+| `fft_main.cpp` | `main` (the whole experiment and `report.txt`), `renderGray`, `sampleAndReconstruct` |
+| `Spectrum.h/.cpp` | `toGray`, `computeSpectrum` (FFTW r2c), `findMaxFrequency` (the 1% threshold), `saveSpectrumImage`, `saveGray`, `upsampleZeroPad`, `upsampleBilinear`, `rmse` |
+| `scenes/checker_facing.txt` | The checkerboard scene |
+
+### Part 2 (`part2_shader/`)
+Copied from [yachilT/WebGL-Raytracer](https://github.com/yachilT/WebGL-Raytracer). The JavaScript is unchanged; **only `shaders/raytracer.frag` was changed:**
+| Function | Status |
+|---|---|
+| `scaleUV` | Implemented (was a stub) |
+| `intersectScene` | Implemented; now returns `HitInfo` instead of `int` |
+| `calcColor` | Implemented: the loop for reflection and refraction, ending with Phong |
+| `intersectSphere`, `sphereFar`, `intersectPlane` | New: ray–sphere (near and far root) and ray–plane |
+| `lightDir`, `phong`, `isShadowed` | New: light direction and spotlight cone, Phong, shadow ray |
+| `main` | Uses `HitInfo` (it was `int`) |
+| `struct HitInfo` | Added the fields `bool hit` and `int sphereIndex` |
+| constants | Added `EPSILON`, `INF`, `SKY_COLOR`, `AMBIENT`, `K_S`, `AIR_INDEX`, `GLASS_INDEX` |
+
+---
+
 ## Part 1: C++ ray tracer
 
 ### Files I added or changed
@@ -72,7 +117,7 @@ cd bin
 
 The remaining differences are **thin 1-pixel lines** along checker edges, object outlines and shadow edges. Inside each area the colors match. A pixel lying exactly on a boundary can land on either side, depending on tiny floating-point differences (the PDF allows small differences).
 - scene41 is highest because its many small, distant squares contain many edges.
-- Aiming rays at pixel corners instead of centers made every scene worse (for example scene41: 9.2%), so we kept pixel centers.
+- Aiming rays at pixel corners instead of centers made every scene worse (for example scene41: 9.2%), so I kept pixel centers.
 
 ---
 
