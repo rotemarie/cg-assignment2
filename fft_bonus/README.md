@@ -2,8 +2,6 @@
 
 The 10-point bonus of Assignment 2 (PDF p.8): ray trace a checkerboard, find its highest frequency with an FFT, ray trace it again at the Nyquist rate, and compare.
 
-For the full theory, every decision and its reasoning, see **[FFT_NOTES.md](FFT_NOTES.md)**.
-
 ## How to run
 ```
 brew install fftw     # once (macOS); on Linux: sudo apt install libfftw3-dev
@@ -29,7 +27,6 @@ The output goes to `bin/results/fft/<scene>_s<size>/`. A curated copy of the res
 | [`fft_main.cpp`](fft_main.cpp) | Runs steps 1–6 and writes `report.txt` |
 | [`Spectrum.h`](Spectrum.h) / [`Spectrum.cpp`](Spectrum.cpp) | FFT, f_max, spectrum images, reconstruction, RMSE |
 | [`scenes/checker_facing.txt`](scenes/checker_facing.txt) | The scene: a plane facing the camera, lit by ambient light only, white material |
-| [`FFT_NOTES.md`](FFT_NOTES.md) | Detailed notes |
 
 ---
 
@@ -106,8 +103,8 @@ Zero-padding covers the squares in a faint **ripple pattern** (the Gibbs phenome
 
 ## Conclusions
 1. **The FFT shows the board's structure directly.** A few bright points near the center, at (±k₀, ±k₀), give the number of color transitions. Smaller squares push the points further out.
-2. **The measured f_max matches the theory exactly.** A checkerboard is a product of two square waves, whose harmonics fall off as 1/m. For the sampled reference, the last harmonic above the 1% threshold is m = 101 (S = 0.5) or m = 107 (S = 0.25), giving f_max = 202 and 428 cycles. The calculation is in the notes.
+2. **The measured f_max matches the theory exactly.** A checkerboard is a product of two square waves, whose harmonics fall off as 1/m. For the sampled reference, the last harmonic above the 1% threshold is m = 101 (S = 0.5) or m = 107 (S = 0.25), giving f_max = 202 and 428 cycles.
 3. **Below the Nyquist rate the image aliases.** In the spectrum, energy appears between the points, because harmonics above the new Nyquist limit fold back into wrong frequencies. The reconstruction error also grows.
 4. **A checkerboard is never perfectly sampled.** Its sharp edges contain frequencies all the way up (it isn't band-limited), so even at the Nyquist rate the error isn't 0, and it keeps falling at 2×. The 1% threshold decides how much aliasing we accept.
 5. **Bilinear beats zero-padding at every rate.** Zero-padding is the ideal reconstruction only for **band-limited** signals. For a pattern with hard edges, it produces Gibbs ringing over the whole image, while bilinear's error stays at the edges.
-6. **A tilted plane doesn't have a single Nyquist rate.** Toward the horizon the squares shrink without limit. We tried it and documented why it fails at the end of [FFT_NOTES.md](FFT_NOTES.md). The bonus uses the facing board.
+6. **A tilted plane doesn't have a single Nyquist rate.** Toward the horizon the squares shrink without limit. Its spectrum has no clear cutoff, so there is no single f_max to sample at. The bonus therefore uses the facing board.

@@ -1,4 +1,9 @@
 .vscode/*
 bin/*
-!bin/.keep.DS_Store
+!bin/.keep
 **/.DS_Store
+
+# Personal study notes (kept locally, not part of the submission)
+RAYTRACER_NOTES.md
+fft_bonus/FFT_NOTES.md
+part2_shader/NOTES.md

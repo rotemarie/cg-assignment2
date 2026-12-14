@@ -33,7 +33,7 @@ Then open http://127.0.0.1:8080/ in a browser that supports WebGL2 (Chrome, Fire
 | **Reflection** (mirror spheres, type 1) | the loop in `calcColor` | `reflect(D, N)`; the recursion is written as a loop, up to 5 steps |
 | **Refraction** (glass spheres, type 2) | the loop in `calcColor` + `sphereFar` | Snell's law with η = 1/1.5 going in and 1.5 coming out. The ray jumps to the far intersection inside the sphere, and the whole pass counts as one recursive step (as in the PDF) |
 
-GLSL has no recursion, so `calcColor` follows the ray in a loop: mirrors and glass replace the ray with the reflected or refracted one, until a diffuse object, a miss or the depth limit ends it. The derivations are in [NOTES.md](NOTES.md) (steps 4–5).
+GLSL has no recursion, so `calcColor` follows the ray in a loop: mirrors and glass replace the ray with the reflected or refracted one, until a diffuse object, a miss or the depth limit ends it.
 
 ### Where to see the bonus in the demo scene (`main.js` is the starter's scene, unchanged)
 - **Shadows:** under the red sphere, inside the pools of light on the floor. Press **P** to start the animation and watch them move with the rotating spotlights.
@@ -48,4 +48,3 @@ GLSL has no recursion, so `calcColor` follows the ray in a loop: mirrors and gla
 | `camera.js`, `light.js`, `sphere.js`, `plane.js` | The scene's JavaScript classes |
 | `shaders/quad.vert` | Vertex shader: the full-screen quad, passing each pixel's UV in [0, 1] |
 | `shaders/raytracer.frag` | **The ray tracer** (our implementation) |
-| `NOTES.md` | Step-by-step notes: derivations and decisions |

@@ -1,280 +1,146 @@
-# Basic OpenGL
-
-
-## How to install "make" command and C/C++ compilers:
-
-
-### For Windows (make):
-
-
-#### Option 1 (Install with `Chocolatey`):
-
-1. Install `Chocolatey` from following website: \
-   https://chocolatey.org/install
-
-2. After finishing the installation intall `make` using the following command on the CMD (Run as adimistrator):
-   ```
-   choco install make
-   ```
-
-
-#### Option 2 (Install with `MSYS2`):
-
-1. Install `MSYS2` from the following website: \
-   https://www.msys2.org/
-
-2. Open `MSYS2` and intall `make` using the following command (on the opened console):
-   ```
-   pacman -S make
-   ```
-
-
-### For Windows (C/C++ compilers):
-
-1. Go to the following website: \
-   https://code.visualstudio.com/docs/cpp/config-mingw
-
-2. Follow the guide on how to install the C/C++ compilers and validate that they are installed by using the following commands on the CMD:
-   ```
-   gcc --version
-   g++ --version
-   ```
-
-
-### For Windows (Enabling FFTW - Fastest Fourier Transform in the West):
-
-FFTW for Windows is already included under the folder `lib/windows` (the `libfftw3` files), so there is nothing to install. \
-FFTW is disabled by default, see [How to compile with FFTW](#how-to-compile-with-fftw) to enable it.
-
-**Note:** In case that `make` fails to link with the `libfftw3` files, use one of the following options:
-
-#### Option 1 (Link directly with the `.dll` files):
-
-1. Delete the files with the `.lib` extension that contain the name: `libfftw3`. \
-   The MinGW linker (`g++`) can link directly with the `.dll` files in the same folder.
-
-#### Option 2 (Create the import libraries with `dlltool`):
-
-1. Navigate with the CMD to the path `lib/windows` and run the following commands (`dlltool` is installed with the MinGW compilers):
-   ```
-   dlltool -d libfftw3-3.def -D libfftw3-3.dll -l libfftw3-3.dll.a
-   dlltool -d libfftw3f-3.def -D libfftw3f-3.dll -l libfftw3f-3.dll.a
-   ```
-
-#### Option 3 (Create the import libraries with `Visual Studio`):
-
-1. Delete the files with the `.lib` extension that contain the name: `libfftw3`.
-
-2. Make sure that the command `lib` in the CMD is working. \
-   If not, add to your computer Environment Variables, under `System variables > Path`, the following path: \
-   Option 1:
-   ```
-   C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64
-   ```
-   Option 2:
-   ```
-   C:\Program Files (x86)\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64
-   ```
-   **Note:**
-   - The path may differ a bit based on the installed Visual Studio Version.
-   - See the following link for help: \
-   https://stackoverflow.com/questions/5343932/lib-exe-visual-studio-generating-lib-files-from-dlls-and-def-files
-
-3. Navigate with the CMD to the path `lib/windows` and run the following commands on the CMD:
-   ```
-   lib /def:libfftw3-3.def
-   lib /def:libfftw3f-3.def
-   ```
-   **Note:**
-   - In some cases the machine type needs to be set explicitly, for example: `lib /machine:x64 /def:libfftw3-3.def`
-   - These commands also create files with the `.exp` extension, which are not needed and can be deleted.
-   - See the FFTW guide for Windows for more details: \
-   https://www.fftw.org/install/windows.html
-
-
-### For MacOS (make `+` C/C++ compilers):
-
-1. Install `Xcode Command Line Tools` using the following command on the Terminal:
-   ```
-   xcode-select --install
-   ```
-
-2. (Optional) Install `brew` from the following website: \
-   https://brew.sh/
-
-3. (Optional) Install with `brew` the `GLFW` library using the following command on the Terminal:
-   ```
-   brew install glfw
-   ```
-
-
-### For MacOS (Enabling FFTW - Fastest Fourier Transform in the West):
-
-1. Install `brew` from the following website: \
-   https://brew.sh/
-
-2. Install `fftw` using the following command on the Terminal:
-   ```
-   brew install fftw
-   ```
-
-3. Enable FFTW when compiling, see [How to compile with FFTW](#how-to-compile-with-fftw). \
-   The Makefile finds the `brew` libraries automatically (including `/opt/homebrew` on Apple Silicon).
-
-
-## For Linux (make `+` C/C++ compilers):
-
-1. (Optional) Update the Linux OS using the following command on the Terminal:
-   ```
-   sudo apt update
-   ```
-
-2. Install `g++` using the following command on the Terminal:
-   ```
-   sudo apt install build-essential g++
-   ```
-
-3. Install `OpenGL` and `GLFW` using the following command on the Terminal:
-   ```
-   sudo apt install libgl-dev libglfw3-dev libxi-dev
-   ```
-
-
-### For Linux (Enabling FFTW - Fastest Fourier Transform in the West):
-
-1. Install `fftw` using the following command on the Terminal:
-   ```
-   sudo apt install libfftw3-dev
-   sudo apt install libfftw3-single3
-   ```
-
-2. Enable FFTW when compiling, see [How to compile with FFTW](#how-to-compile-with-fftw).
-
-
-## How to compile and run the OpenGL Engine using the Makefile:
-
-
-### Using the CMD/Terminal:
-
-1. Open the CMD/Terminal.
-
-2. Navigate to the project folder using `cd` commands.
-
-3. Run the following command:
-   ```
-   make
-   ```
-
-4. Run the following commands:
-   ```
-   cd bin
-   ./main
-   ```
-
-   **Note:** Run the program from inside the `bin` folder, since the shaders and textures are loaded from `res` relative to it.
-
-5. (Optional) To delete the compiled files and build again from scratch, run the following command:
-   ```
-   make clean
-   ```
-
-
-### How to compile with FFTW:
-
-FFTW is disabled by default. To enable it, do one of the following:
-
-- Change the following line at the top of the [Makefile](Makefile) from `false` to `true`:
-  ```
-  ENABLE_FFTW ?= false
-  ```
-
-- Or keep the Makefile as is, and enable it only for a single build:
-  ```
-  make ENABLE_FFTW=true
-  ```
-
-Examples that use FFTW are available under `examples/fftw` (double precision) and `examples/fftwf` (single precision).
-
-
-### Using Visual Studio Code:
-
-1. Download Visual Studio Code from: \
-   https://code.visualstudio.com/download
-
-2. Download the `C/C++ Extension Pack` from the Visual Studio Code Extensions or from: \
-   https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools-extension-pack
-
-3. Download the `Makefile Tools Extension` from the Visual Studio Code Extensions or from: \
-   https://marketplace.visualstudio.com/items?itemName=ms-vscode.makefile-tools
-
-4. Configure the `Makefile Tools Extension` to compile the engine: using the available [Makefile](Makefile):
-
-   1. Edit the `Makefile` option, and set `The path to the makefile of the project` as: `Makefile`.
-
-   2. Click on the `...` button near the `Play` button, and then choose: `Makefile:Configure`.
-
-   3. Edit the `Lunch target` option, and choose the first option: `main()`.
-
-   4. Click on the `Play` button and validate that the program compiles and runs successfully.
-
-`Notice:` With this tool you can run the OpenGL in Debugging mode as well.
-
-
-## MacOS known issue with "libglfw.3.dylib" file:
-
-The MacOS tends to block the file: "libglfw.3.dylib" which is crucial for running the OpenGL Engine. 
-To remove the block, open the MacOS "Settings", go to "Privacy & Security", scroll down until you find the "libglfw.3.dylib" and choose to enable permission for it.
-
-
-## Windows known issue with "Conda" (Anaconda / Miniconda):
-
-Make sure that `Conda` is not active in the CMD/Terminal when running the OpenGL Engine (the prompt should not start with `(base)` or with another environment name). \
-An active `Conda` environment places its own older copies of the C++ runtime files (such as `libstdc++-6.dll`) before the ones of the MinGW compilers, which can cause the program to exit immediately without showing any window or error message.
-
-To deactivate `Conda`, run the following command on the CMD/Terminal until the environment name disappears from the prompt:
+# Computer Graphics – Assignment 2: Ray Tracing
+
+This repository contains all parts of the assignment:
+
+| Part | What | Points | Where |
+|---|---|---|---|
+| **Part 1** | Ray tracer in C++, inside the course's BasicOpenGL engine | 70 | `src/` (+ results in [`part1_results/`](part1_results/)) |
+| **Bonus 1** | Checkerboard: sampling, FFT and reconstruction | 10 | [`fft_bonus/`](fft_bonus/) |
+| **Part 2** | Real-time ray tracer in a GLSL fragment shader (WebGL2) | 30 | [`part2_shader/`](part2_shader/) |
+| **Bonus 2** | Shader shadows, reflection and refraction | 10 | [`part2_shader/shaders/raytracer.frag`](part2_shader/shaders/raytracer.frag) |
+
+The engine's original README (installing `make`, compilers and FFTW on each OS) is kept in [`ENGINE_README.md`](ENGINE_README.md).
+
+---
+
+## Part 1 – C++ ray tracer
+
+### What we were asked to do
+Read a scene file and render it to a PNG (with `stb_image_write`) by casting one ray per pixel. Required:
+- a camera: first fixed (Phase 1), then free (Phase 2)
+- spheres and planes, with a checkerboard pattern on planes
+- directional lights and spotlights
+- Phong lighting: ambient, diffuse and specular
+- hard shadows
+- mirror reflection and transparent spheres, each up to 5 recursive steps
+
+### Files we added or changed
+| File | Contents |
+|---|---|
+| [`src/Ray.h`](src/Ray.h) | `Ray`, `HitInfo`, constants (`EPSILON = 1e-4`, `MAX_DEPTH = 5`, `K_S = 0.7`, refractive indices 1 and 1.5) |
+| [`src/Objects.h`](src/Objects.h) / [`.cpp`](src/Objects.cpp) | `Material` (normal / reflective / transparent), the `Object` base class, `Sphere` and `Plane` (intersection, normal, checkerboard color) |
+| [`src/Lights.h`](src/Lights.h) / [`.cpp`](src/Lights.cpp) | `DirectionalLight` and `SpotLight`: the direction to the light and the cone test |
+| [`src/Scene.h`](src/Scene.h) / [`.cpp`](src/Scene.cpp) | The scene file parser (`e u f a o/r/t c d p i`) |
+| [`src/RayTracer.h`](src/RayTracer.h) / [`.cpp`](src/RayTracer.cpp) | Camera rays, closest hit, Phong, shadows, recursive `trace` (reflection and refraction), rendering |
+| [`src/main.cpp`](src/main.cpp) | Changed: runs the ray tracer, saves the PNG, and shows it in the engine's window (a textured full-screen quad) |
+| `src/res/scenes/*.txt` | The 9 scene files from the assignment |
+
+### How to run
 ```
-conda deactivate
+make                          # builds bin/main and copies src/res into bin/
+cd bin
+./main res/scenes/scene1.txt  # writes results/scene1.png and opens a window showing it
+# ./main [scene.txt] [output.png] [--no-window] [--phase1]
 ```
 
+### The math, in short
+- **Camera rays (Phase 2):**
+  - The basis: `forward = normalize(f)`, `right = normalize(forward × up)`, `up' = right × forward`. Recomputing up makes the basis orthonormal even if the file's up isn't.
+  - The screen is centered at `eye + d·forward`.
+  - Each ray goes from the eye through a pixel's **center**: `x = −w/2 + (i + 0.5)·w/W`, `y = h/2 − (j + 0.5)·h/H`.
+  - Phase 1 is the same, with a 2×2 screen at z = 0.
+- **Ray–sphere** (with `oc = O − C` and unit `D`):
+  - `t = −b ± √disc`, where `b = oc·D`.
+  - The discriminant is computed in the stable form `disc = r² − |oc − b·D|²`, which equals `b² − (|oc|² − r²)` but avoids subtracting two nearly equal numbers. The textbook form caused shadow acne (speckles) in scene21.
+- **Ray–plane** `N·X + d = 0`: `t = −(N·O + d) / (N·D)`.
+- **Phong:**
+  ```
+  I = K_A·I_A + Σ_i [ K_D·(N·L_i) + K_S·(V·R_i)^n ] · S_i · I_i
+  ```
+  - `K_A = K_D` = the object color (the checkerboard on planes), `K_S = 0.7`, `R_i = reflect(−L_i, N)`.
+  - The normal is flipped to face the ray.
+- **Spotlight:** a point is lit only if `dot(−L, spotDir) ≥ cutoff`, where the cutoff is the cosine of the cone angle.
+- **Shadows:** `S_i = 0` if a ray from `P + ε·N` toward light *i* hits an object closer than the light.
+- **Reflection:**
+  - `R = D − 2(D·N)N`, traced recursively. The material is ignored (I_R = 1).
+  - At most 5 calls to `trace` in a chain (the camera ray plus 4 reflections), which matches the reference images.
+- **Transparency (spheres):**
+  - Snell's law `n₁ sin θ₁ = n₂ sin θ₂` with glass 1.5 and air 1 (`glm::refract`): η = 1/1.5 going in.
+  - The exit point is the **far** intersection with the same sphere (as the PDF's tip says); the ray refracts out with η = 1.5 and normal −N.
+  - The whole pass through the sphere counts as one recursive step.
+- **Color output:** each channel is clamped to [0, 1] and converted to bytes by truncation, which matches the reference images exactly. Rounding made every channel 1 too high.
 
-## Useful guides for building the OpenGL Engine:
+### Results (1000 × 1000)
+"Off" = the share of color channels that differ from the reference image by more than 20 (out of 255).
 
-- For Windows: \
-  https://www.youtube.com/watch?v=hRInLNR9iRg
+| | | |
+|:-:|:-:|:-:|
+| <img src="part1_results/scene1.png" width="230"><br>**scene1** – spheres, plane, spotlight · off 1.0% | <img src="part1_results/scene2.png" width="230"><br>**scene2** – 5 mirror planes · off 0.5% | <img src="part1_results/scene21.png" width="230"><br>**scene21** – scene2, other camera · off 1.1% |
+| <img src="part1_results/scene3.png" width="230"><br>**scene3** – 3 spotlights · off 1.4% | <img src="part1_results/scene4.png" width="230"><br>**scene4** – 6 spheres · off 1.7% | <img src="part1_results/scene41.png" width="230"><br>**scene41** – scene4, other camera · off 7.6% |
+| <img src="part1_results/scene5.png" width="230"><br>**scene5** – mirror plane · off 0.2% | <img src="part1_results/scene51.png" width="230"><br>**scene51** – scene5, other camera · off 0.1% | <img src="part1_results/scene6.png" width="230"><br>**scene6** – glass sphere · off 1.9% |
 
-- For MacOS: \
-  https://www.youtube.com/watch?v=7-dL6a5_B3I
+The remaining differences are **thin 1-pixel lines** along checker edges, object outlines and shadow edges. Inside each area the colors match. A pixel lying exactly on a boundary can land on either side, depending on tiny floating-point differences (the PDF allows small differences).
+- scene41 is highest because its many small, distant squares contain many edges.
+- Aiming rays at pixel corners instead of centers made every scene worse (for example scene41: 9.2%), so we kept pixel centers.
 
-- For Linux: \
-  https://www.youtube.com/watch?v=JxDLGHil-Cw
+---
 
+## Bonus 1 – Ray tracing, sampling and reconstruction (FFT)
 
-## Useful YouTube guides:
+**Asked:**
+1. Ray trace a checkerboard and find its highest frequency with an FFT (FFTW).
+2. Render it again at the Nyquist rate, below it and above it.
+3. Compare the spectra and the reconstructions.
 
-- The Cherno: \
-  https://www.youtube.com/watch?v=W3gAzLwfIP0&list=PLlrATfBNZ98foTJPJ_Ev03o2oq3-GGOS2
+**What we did:** a checkerboard plane facing the camera (squares of size S = 0.5 and 0.25):
+- Rendered at 2048² and transformed with `fftw_plan_dft_r2c_2d`.
+- `f_max` = the highest frequency whose magnitude is at least **1%** of the strongest non-DC frequency. The Nyquist rate is `2·f_max` rays per axis.
+- Rendered again at ¼, ½, 1 and 2 × Nyquist, then reconstructed back to 2048² with **zero-padding** (ideal sinc) and **bilinear** interpolation. Each reconstruction is compared to the 2048² render by RMSE.
 
-- Victor Gordan: \
-  https://www.youtube.com/watch?v=XpBGwZNyUh0&list=PLPaoO-vpZnumdcb4tZc4x5Q-v7CkrQ6M-
+| Checker | Brightest spectrum points | f_max | Nyquist rate | RMSE at Nyquist (zero-pad / bilinear) |
+|---|---|---|---|---|
+| S = 0.5 (4 squares across) | (±2, ±2) | 202 | 404 × 404 | 0.0376 / **0.0173** |
+| S = 0.25 (8 squares across) | (±4, ±4) | 428 | 856 × 856 | 0.0300 / **0.0171** |
 
+<img src="fft_bonus/results/checker_s0.5/reference.png" width="200"> <img src="fft_bonus/results/checker_s0.5/reference_spectrum_zoom.png" width="200"> <img src="fft_bonus/results/checker_s0.5/reference_spectrum_zoom_log.png" width="200">
 
-## Library sources:
+*The S = 0.5 board, the center of its spectrum, and the same spectrum on a log scale (which also shows the odd harmonics).*
 
-- GLFW: \
-  https://www.glfw.org/
+**Conclusions:**
+- The spectrum's few bright points give the number of color transitions. Halving the squares doubles their distance from the center.
+- Below Nyquist, the image aliases and the error grows.
+- A checkerboard has sharp edges, so it isn't band-limited, and the error never reaches 0.
+- Bilinear beats zero-padding at every rate, because zero-padding causes Gibbs ringing.
 
-- GLAD: \
-  https://glad.dav1d.de/
+Full tables, images and the run commands: **[`fft_bonus/README.md`](fft_bonus/README.md)**.
 
-- GLEW (Not used, But works similar to GLAD): \
-  https://glew.sourceforge.net/
+---
 
-- stb: \
-  https://github.com/nothings/stb
+## Part 2 – GLSL fragment-shader ray tracer (+ Bonus 2)
 
-- glm: \
-  https://github.com/g-truc/glm/releases/tag/1.0.1
+**Asked:** complete `shaders/raytracer.frag` from the starter repo [yachilT/WebGL-Raytracer](https://github.com/yachilT/WebGL-Raytracer) so it ray traces the scene in real time, one fragment per pixel. The functions to write are `scaleUV`, `intersectScene` and `calcColor`. The bonus adds shadows, reflection and refraction. GLSL has no recursion, so these have to be written as loops.
 
-- fftw: \
-  https://www.fftw.org/download.html \
-  **Note:** FFTW is licensed under the GNU GPL (v2 or later), so a program that is distributed linked with FFTW must follow the GPL terms.
+**Run:** `cd part2_shader && python3 -m http.server 8080`, then open http://127.0.0.1:8080/. Only the shader was changed; the JavaScript and the demo scene are the starter's.
+
+**The math, in short:**
+- **`scaleUV`:**
+  - `p = 2·uv − 1`, then `p.x *= width/height`, so pixels are square.
+  - The ray is `normalize(forward + p.x·right + p.y·up)`: a screen at distance 1, which gives a 90° vertical field of view.
+- **`intersectScene`:**
+  - The same sphere test as Part 1, with the stable discriminant.
+  - The plane is given as a point and a normal: `t = (P₀ − O)·N / (D·N)`.
+  - The loops have a fixed bound (`MAX_SPHERES`) and `break` at `uNumSpheres`, because GLSL ES needs constant loop bounds.
+  - Returns a `HitInfo` struct.
+- **`calcColor`:** Phong as in Part 1, with an ambient of 0.1 × the color, `K_S = 0.7`, and n = the light's shininess. Directional light if `cutoff ≤ 0`, otherwise a spotlight cone test.
+- **Bonus – shadows:** `isShadowed` sends a ray from `P + ε·N` toward each light and returns at the first blocker.
+- **Bonus – reflection and refraction:** a loop replaces the recursion.
+  - Mirrors and glass add no color of their own, so the pixel's color is what the *last* ray of the chain sees. Each iteration only replaces the ray.
+  - **Mirror:** `reflect(D, N)`.
+  - **Glass sphere:** refract in (η = 1/1.5), jump to the far intersection (`sphereFar`), refract out (η = 1.5). This counts as one step, as in Part 1.
+  - At most 5 steps.
+
+<img src="part2_shader/screenshots/demo_start.jpg" width="420"> <img src="part2_shader/screenshots/glass_sphere.jpg" width="420">
+
+*Left: the starting view. The pools of light come from the three spotlights; the red sphere casts a shadow; the green sphere on the right is a mirror. Right: the glass sphere (off-screen at the start, at x = −30). The lit scene behind it appears upside down, like a crystal ball.*
+
+Details and where to see each feature: **[`part2_shader/README.md`](part2_shader/README.md)**.
